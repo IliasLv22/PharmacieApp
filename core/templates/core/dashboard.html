@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard — PharmaCie{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg,#0d6efd,#0a58ca)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small opacity-75">Médicaments</div>
+                    <div class="fs-2 fw-bold">{{ total_medicaments }}</div>
+                </div>
+                <i class="bi bi-capsule-pill fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg,#198754,#146c43)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small opacity-75">CA du jour</div>
+                    <div class="fs-2 fw-bold">{{ ca_jour|floatformat:0 }} MAD</div>
+                    <div class="small opacity-75">{{ nb_ventes_jour }} vente(s)</div>
+                </div>
+                <i class="bi bi-cash-coin fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg,#6f42c1,#59359a)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small opacity-75">CA du mois</div>
+                    <div class="fs-2 fw-bold">{{ ca_mois|floatformat:0 }} MAD</div>
+                    <div class="small opacity-75">{{ nb_ventes_mois }} vente(s)</div>
+                </div>
+                <i class="bi bi-graph-up fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg,{% if stock_faible > 0 %}#dc3545,#b02a37{% else %}#fd7e14,#d63384{% endif %})">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small opacity-75">Stock faible</div>
+                    <div class="fs-2 fw-bold">{{ stock_faible }}</div>
+                    <div class="small opacity-75">médicament(s)</div>
+                </div>
+                <i class="bi bi-exclamation-triangle fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Dernières ventes -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-receipt me-2 text-primary"></i>Dernières ventes</h6>
+                    <a href="{% url 'vente_liste' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+                </div>
+                {% if dernieres_ventes %}
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>#</th><th>Date</th><th>Vendeur</th><th>Total</th></tr></thead>
+                    <tbody>
+                    {% for v in dernieres_ventes %}
+                    <tr>
+                        <td><a href="{% url 'vente_detail' v.pk %}">#{{ v.pk }}</a></td>
+                        <td class="text-muted small">{{ v.date_vente|date:"d/m/Y H:i" }}</td>
+                        <td>{{ v.vendeur.username|default:"—" }}</td>
+                        <td><strong>{{ v.total|floatformat:2 }} MAD</strong></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center py-3">Aucune vente pour le moment</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertes stock -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Alertes stock faible</h6>
+                {% if medicaments_faibles %}
+                    {% for m in medicaments_faibles %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <div class="fw-semibold small">{{ m.nom }}</div>
+                            <div class="text-muted" style="font-size:.75rem">Min. {{ m.stock_minimum }}</div>
+                        </div>
+                        <span class="badge bg-danger">{{ m.stock }} restants</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                    <p class="text-muted small mt-2">Tous les stocks sont OK</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <h6 class="fw-bold mb-3">Actions rapides</h6>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'medicament_ajouter' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>Nouveau médicament
+                    </a>
+                    <a href="{% url 'medicament_liste' %}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-cart-plus me-1"></i>Nouvelle vente
+                    </a>
+                    <a href="{% url 'fournisseur_ajouter' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-truck me-1"></i>Nouveau fournisseur
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

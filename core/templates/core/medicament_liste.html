@@ -1,0 +1,86 @@
+{% extends 'core/base.html' %}
+{% block title %}Médicaments — PharmaCie{% endblock %}
+{% block page_title %}Médicaments{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un médicament...">
+            </div>
+            <div class="col-md-3">
+                <select name="categorie" class="form-select">
+                    <option value="">Toutes catégories</option>
+                    {% for val, label in categories %}
+                    <option value="{{ val }}" {% if categorie == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a href="{% url 'medicament_liste' %}" class="btn btn-outline-secondary ms-1">Reset</a>
+            </div>
+            <div class="col-auto ms-auto">
+                <a href="{% url 'medicament_ajouter' %}" class="btn btn-success">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom</th>
+                    <th>Catégorie</th>
+                    <th>Prix vente</th>
+                    <th>Stock</th>
+                    <th>Fournisseur</th>
+                    <th>Expiration</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for med in medicaments %}
+            <tr>
+                <td class="fw-semibold">{{ med.nom }}</td>
+                <td><span class="badge bg-light text-dark">{{ med.get_categorie_display }}</span></td>
+                <td>{{ med.prix_vente }} MAD</td>
+                <td>
+                    {% if med.stock_faible %}
+                    <span class="badge bg-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ med.stock }}</span>
+                    {% else %}
+                    <span class="badge bg-success">{{ med.stock }}</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted">{{ med.fournisseur.nom|default:"—" }}</td>
+                <td class="text-muted small">{{ med.date_expiration|date:"d/m/Y"|default:"—" }}</td>
+                <td class="text-end">
+                    <form method="post" action="{% url 'panier_ajouter' med.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantite" value="1">
+                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Ajouter au panier"
+                            {% if med.stock == 0 %}disabled{% endif %}>
+                            <i class="bi bi-cart-plus"></i>
+                        </button>
+                    </form>
+                    <a href="{% url 'medicament_modifier' med.pk %}" class="btn btn-sm btn-outline-secondary ms-1" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'medicament_supprimer' med.pk %}" class="btn btn-sm btn-outline-danger ms-1" title="Supprimer">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">Aucun médicament trouvé.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

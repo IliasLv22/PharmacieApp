@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+{% block title %}Vente #{{ vente.pk }} — PharmaCie{% endblock %}
+{% block page_title %}Vente #{{ vente.pk }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="text-muted small">Date de vente</div>
+                        <div class="fw-semibold">{{ vente.date_vente|date:"d/m/Y à H:i" }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted small">Vendeur</div>
+                        <div class="fw-semibold">{{ vente.vendeur.get_full_name|default:vente.vendeur.username }}</div>
+                    </div>
+                </div>
+
+                <table class="table table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Médicament</th>
+                            <th class="text-center">Qté</th>
+                            <th class="text-end">Prix unit.</th>
+                            <th class="text-end">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for ligne in vente.lignes.all %}
+                    <tr>
+                        <td>{{ ligne.medicament.nom }}</td>
+                        <td class="text-center">{{ ligne.quantite }}</td>
+                        <td class="text-end">{{ ligne.prix_unitaire }} MAD</td>
+                        <td class="text-end fw-semibold">{{ ligne.sous_total }} MAD</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-success">
+                            <td colspan="3" class="fw-bold text-end fs-5">TOTAL</td>
+                            <td class="fw-bold text-end fs-5">{{ vente.total|floatformat:2 }} MAD</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'vente_liste' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Retour aux ventes
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-primary">
+                <i class="bi bi-printer me-1"></i>Imprimer
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

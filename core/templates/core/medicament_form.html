@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ titre }} — PharmaCie{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Nom du médicament *</label>
+                            {{ form.nom }}
+                            {% if form.nom.errors %}<div class="text-danger small mt-1">{{ form.nom.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Catégorie</label>
+                            {{ form.categorie }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            {{ form.description }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Prix d'achat (MAD) *</label>
+                            {{ form.prix_achat }}
+                            {% if form.prix_achat.errors %}<div class="text-danger small mt-1">{{ form.prix_achat.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Prix de vente (MAD) *</label>
+                            {{ form.prix_vente }}
+                            {% if form.prix_vente.errors %}<div class="text-danger small mt-1">{{ form.prix_vente.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Date d'expiration</label>
+                            {{ form.date_expiration }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Stock actuel *</label>
+                            {{ form.stock }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Stock minimum</label>
+                            {{ form.stock_minimum }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Fournisseur</label>
+                            {{ form.fournisseur }}
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>Enregistrer
+                        </button>
+                        <a href="{% url 'medicament_liste' %}" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

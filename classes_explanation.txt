@@ -1,0 +1,97 @@
+Documentation des classes du projet Pharmacie
+
+1) core/models.py
+
+- Fournisseur
+  - Classe de modèle Django pour représenter un fournisseur de médicaments.
+  - Champs : nom, contact, telephone, email, adresse, created_at.
+  - Méthodes : __str__ retourne le nom du fournisseur.
+  - Meta : verbose_name « Fournisseur », tri par nom.
+
+- Medicament
+  - Classe de modèle Django représentant un médicament en stock.
+  - Champs : nom, description, categorie, prix_achat, prix_vente, stock, stock_minimum, fournisseur, date_expiration, created_at, updated_at.
+  - CATEGORIE_CHOICES : liste des catégories possibles (antibiotique, analgésique, antiviral, etc.).
+  - Méthodes : __str__ retourne le nom du médicament.
+  - Propriétés :
+    * stock_faible : indique si le stock est inférieur ou égal au stock minimum.
+    * marge : calcule la différence entre prix_vente et prix_achat.
+  - Meta : verbose_name « Médicament », tri par nom.
+
+- Vente
+  - Classe de modèle Django pour une vente réalisée par un vendeur.
+  - Champs : vendeur (utilisateur), date_vente, total, notes.
+  - Méthodes : __str__ affiche l'identifiant et la date de la vente.
+  - calculer_total() : calcule et enregistre le total de la vente à partir des lignes de vente associées.
+  - Meta : verbose_name « Vente », tri par date de vente décroissante.
+
+- LigneVente
+  - Classe de modèle Django pour une ligne d'un bon de vente.
+  - Champs : vente, medicament, quantite, prix_unitaire.
+  - Propriété : sous_total calcule le montant de la ligne (quantite * prix_unitaire).
+  - Méthode : __str__ retourne le nom du médicament et la quantité.
+  - Meta : verbose_name « Ligne de vente ».
+
+2) core/forms.py
+
+- UserRegistrationForm
+  - Formulaire d'inscription basé sur UserCreationForm de Django.
+  - Champs ajoutés : email, first_name, last_name.
+  - Meta : modèle User, champs username, first_name, last_name, email, password1, password2.
+  - __init__ : ajoute la classe CSS form-control à chaque champ.
+
+- MedicamentForm
+  - Formulaire ModelForm pour créer/modifier un Medicament.
+  - Champs inclus : nom, description, categorie, prix_achat, prix_vente, stock, stock_minimum, fournisseur, date_expiration.
+  - Widgets : description en textarea, date_expiration en champ date HTML.
+  - __init__ : ajoute form-control à chaque champ.
+
+- FournisseurForm
+  - Formulaire ModelForm pour créer/modifier un Fournisseur.
+  - Champs inclus : nom, contact, telephone, email, adresse.
+  - Widget : adresse en textarea.
+  - __init__ : ajoute form-control à chaque champ.
+
+- AjoutPanierForm
+  - Formulaire simple pour ajouter un médicament au panier.
+  - Champs : medicament_id (champ caché), quantite (nombre entier minimum 1, valeur initiale 1).
+
+3) core/admin.py
+
+- FournisseurAdmin
+  - Configuration d'affichage pour l'administration Django du modèle Fournisseur.
+  - list_display : nom, contact, telephone, email.
+  - search_fields : nom, contact, email.
+
+- LigneVenteInline
+  - Inline tabulaire pour afficher les lignes de vente dans l'admin Vente.
+  - model : LigneVente.
+  - extra : 0 (pas de lignes vides supplémentaires).
+  - readonly_fields : sous_total.
+
+- MedicamentAdmin
+  - Configuration d'affichage pour l'administration Django du modèle Medicament.
+  - list_display : nom, categorie, prix_vente, stock, stock_minimum, fournisseur, stock_faible.
+  - list_filter : categorie, fournisseur.
+  - search_fields : nom, description.
+  - list_editable : stock.
+  - readonly_fields : marge, created_at, updated_at.
+  - stock_faible() : méthode d'affichage pour indiquer visuellement si le stock est faible.
+
+- VenteAdmin
+  - Configuration d'affichage pour l'administration Django du modèle Vente.
+  - list_display : vente, vendeur, date_vente, total.
+  - list_filter : date_vente, vendeur.
+  - inlines : LigneVenteInline pour voir/modifier les lignes associées.
+  - readonly_fields : total.
+
+- LigneVenteAdmin
+  - Configuration d'administration pour le modèle LigneVente.
+  - list_display : vente, medicament, quantite, prix_unitaire, sous_total.
+
+Notes complémentaires
+
+- Le projet utilise Django et centralise les entités métier dans core/models.py.
+- Les classes de formulaires servent à créer/éditer les modèles dans l'interface web.
+- Les classes admin optimisent l'administration backend pour chaque modèle.
+- Les vues elles-mêmes sont définies comme des fonctions dans core/views.py, elles gèrent le rendu des pages, le panier, la validation des ventes et l'authentification.
